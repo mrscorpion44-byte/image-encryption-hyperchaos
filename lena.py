@@ -5,7 +5,6 @@ import time
 import urllib.request
 import matplotlib.pyplot as plt
 
-# Глобально увеличиваем шрифт для всех графиков
 plt.rcParams.update({
     'font.size': 14,
     'axes.titlesize': 16,
@@ -16,9 +15,7 @@ plt.rcParams.update({
     'figure.titlesize': 18
 })
 
-# ==========================================
-# 1. ГЕНЕРАЦИЯ ХАОСА
-# ==========================================
+
 def generate_chaos(seed, length):
     a, b, c, d = 10.0, 28.0, 8/3, 5.0
     x, y, z, w = seed
@@ -33,9 +30,6 @@ def generate_chaos(seed, length):
         seq.append(int(abs(x) * 1000) % 256)
     return np.array(seq, dtype=np.uint8)
 
-# ==========================================
-# 2. ШИФРОВАНИЕ
-# ==========================================
 def encrypt_image(img_array, key="secret", nonce="unique"):
     h, w = img_array.shape
     hash_hex = hashlib.sha256((key + nonce).encode()).hexdigest()
@@ -67,9 +61,7 @@ def encrypt_image(img_array, key="secret", nonce="unique"):
             idx += block_size * block_size
     return encrypted[:h, :w], block_size, seed
 
-# ==========================================
-# 3. ДЕШИФРОВАНИЕ
-# ==========================================
+
 def decrypt_image(enc_array, block_size, seed, original_shape):
     h, w = enc_array.shape
     pad_h = (block_size - h % block_size) % block_size
@@ -97,9 +89,7 @@ def decrypt_image(enc_array, block_size, seed, original_shape):
             idx += block_size * block_size
     return decrypted[:original_shape[0], :original_shape[1]]
 
-# ==========================================
-# 4. МЕТРИКИ
-# ==========================================
+
 def entropy(img):
     hist = np.histogram(img, bins=256, range=(0, 256))[0]
     p = hist / hist.sum()
@@ -117,9 +107,7 @@ def npcr_uaci(img1, img2):
     uaci = np.mean(np.abs(img1.astype(float) - img2.astype(float))) / 255 * 100
     return npcr, uaci
 
-# ==========================================
-# 5. ЗАГРУЗКА ИЗ GITHUB
-# ==========================================
+
 def load_images_from_github():
     urls = {
         "Cameraman": "https://raw.githubusercontent.com/antimatter15/cameraman/master/cameraman.png",
@@ -141,9 +129,7 @@ def load_images_from_github():
             print(f"Не удалось загрузить {name}: {e}")
     return images
 
-# ==========================================
-# 6. ГЛАВНЫЙ БЛОК
-# ==========================================
+
 if __name__ == "__main__":
     images = load_images_from_github()
     if not images:
@@ -158,7 +144,6 @@ if __name__ == "__main__":
     for name in names:
         img = images[name]
 
-        # Замер времени шифрования (5 прогонов)
         t_enc = []
         for _ in range(5):
             start = time.time()
@@ -167,7 +152,7 @@ if __name__ == "__main__":
         avg_enc = np.mean(t_enc)
         enc_times.append(avg_enc)
 
-        # Замер времени дешифрования (5 прогонов)
+
         t_dec = []
         for _ in range(5):
             start = time.time()
@@ -183,7 +168,7 @@ if __name__ == "__main__":
         C_orig = correlation(img)
         C_enc = correlation(enc_img)
 
-        # NPCR / UACI: меняем 1 пиксель
+
         img_mod = img.copy()
         img_mod[0, 0] = np.uint8((int(img_mod[0, 0]) + 1) % 256)
         enc_mod, _, _ = encrypt_image(img_mod)
@@ -193,9 +178,7 @@ if __name__ == "__main__":
 
         print(f"{name:<12} | Ent={H_enc:.4f} | Corr_orig={C_orig:.4f} | Corr_enc={C_enc:.4f} | NPCR={npcr:.2f}% | UACI={uaci:.2f}% | Enc={avg_enc:.1f}ms | Dec={avg_dec:.1f}ms")
 
-    # ==========================================
-    # FIG 1: Оригинал / Шифр / Расшифровка
-    # ==========================================
+
     fig, axes = plt.subplots(len(images), 3, figsize=(18, 6 * len(images)), constrained_layout=True)
     for row, name in enumerate(names):
         axes[row, 0].imshow(images[name], cmap='gray')
@@ -210,9 +193,7 @@ if __name__ == "__main__":
     plt.savefig('fig1_comparison.png', dpi=300)
     plt.show()
 
-    # ==========================================
-    # FIG 2: Время шифрования/дешифрования
-    # ==========================================
+
     plt.figure(figsize=(12, 6))
     x = np.arange(len(names))
     width = 0.35
@@ -228,9 +209,7 @@ if __name__ == "__main__":
     plt.savefig('fig2_time.png', dpi=300)
     plt.show()
 
-    # ==========================================
-    # FIG 3: Гистограммы (исправленные отступы)
-    # ==========================================
+
     fig, axes = plt.subplots(
         len(images), 2,
         figsize=(14, 6.5 * len(images)),
@@ -246,9 +225,7 @@ if __name__ == "__main__":
     plt.savefig('fig3_histograms.png', dpi=300)
     plt.show()
 
-    # ==========================================
-    # FIG 4: Профили пикселей (исправленные отступы)
-    # ==========================================
+
     fig, axes = plt.subplots(
         len(images), 2,
         figsize=(14, 6.5 * len(images)),
